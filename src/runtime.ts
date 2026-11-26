@@ -367,6 +367,19 @@ export class MemPalaceRuntime {
 		return undefined;
 	}
 
+	// The circuit has no half-open retry, so an explicit mempalace_reconnect is how it closes
+	// within a session. Observed 2026-11-25: the shared server came back healthy, but every tool,
+	// reconnect included, kept failing until a new session. If the server is still down, the
+	// reconnect's own call trips the circuit again, so this costs one connect attempt.
+	resetMcpCircuit() {
+		this.mcpCircuitOpen = false;
+		this.mcpCircuitReason = undefined;
+		this.mcpCircuitOpenedAt = undefined;
+		this.mcpStartupError = undefined;
+		this.lastMcpToolError = undefined;
+		this.disabledMcpTools.clear();
+	}
+
 	private async tripMcpCircuit(reason: string) {
 		this.mcpCircuitOpen = true;
 		this.mcpCircuitReason = reason;
@@ -423,6 +436,7 @@ export class MemPalaceRuntime {
 			promptGuidelines: getMcpPromptGuidelines(tool.name),
 			parameters: mcpToolSchemaToTypeBox(tool),
 			execute: async (_toolCallId, params, signal) => {
+				if (tool.name === "mempalace_reconnect") this.resetMcpCircuit();
 				const mcpResult = await this.maybeCallMcpTool(tool.name, params as Record<string, unknown>, signal);
 				if (mcpResult) return mcpResult;
 				return this.runFallbackTool(tool.name, params as Record<string, unknown>, signal, this.describeFallbackReason(tool.name));

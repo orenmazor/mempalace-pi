@@ -258,3 +258,11 @@ test("auto-ingest mines the session folder as conversations", () => {
 	assert.match(runtime, /mode \? \{ source: targetPath, mode \} : \{ source: targetPath \}/);
 	assert.match(runtime, /\["mine", targetPath, \.\.\.modeArgs\]/);
 });
+
+test("mempalace_reconnect closes the MCP circuit before it calls, so it can recover in-session", () => {
+	// 2026-11-25: the shared server came back, but reconnect was routed through the open circuit
+	// like every other tool and refused, so only a new session could recover.
+	const runtime = read("src/runtime.ts");
+	assert.match(runtime, /resetMcpCircuit\(\) \{[^}]*this\.mcpCircuitOpen = false;[^}]*this\.disabledMcpTools\.clear\(\);/s);
+	assert.match(runtime, /if \(tool\.name === "mempalace_reconnect"\) this\.resetMcpCircuit\(\);\s*const mcpResult = await this\.maybeCallMcpTool/);
+});

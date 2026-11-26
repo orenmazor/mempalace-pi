@@ -74,7 +74,10 @@ export function getMcpPromptGuidelines(toolName: string): string[] | undefined {
 		case "mempalace_memories_filed_away":
 			return ["Use to verify whether a recent hook checkpoint successfully filed memories."];
 		case "mempalace_reconnect":
-			return ["Use after external CLI writes if MemPalace search results look stale."];
+			return [
+				"Use after external CLI writes if MemPalace search results look stale.",
+				"Use when MemPalace tools report the MCP circuit open or the server unavailable, once the server is back up: it retries the connection in this session.",
+			];
 		default:
 			return undefined;
 	}

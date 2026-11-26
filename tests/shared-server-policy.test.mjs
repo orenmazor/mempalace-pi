@@ -32,6 +32,8 @@ test("the refusal carries the originating MCP failure through verbatim", () => {
 	assert.match(message, /SILENTLY LOST/);
 	assert.match(message, /MEMPALACE_MCP_CONNECT_TIMEOUT_MS/);
 	assert.match(message, /launchctl kickstart/);
+	// Recovery happens in this session, not by starting a new one.
+	assert.match(message, /call mempalace_reconnect/);
 	// The escape hatch has to be discoverable from the error itself.
 	assert.match(message, /unset MEMPALACE_MCP_URL/);
 });

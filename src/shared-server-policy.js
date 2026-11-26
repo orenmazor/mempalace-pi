@@ -9,8 +9,8 @@
 // the call returns, nothing is written, and the loss surfaces whenever someone next looks.
 //
 // This matters because of the circuit breaker above it: a single transport error trips
-// `mcpCircuitOpen`, which routes EVERY tool here for the rest of the session with no half-open
-// retry. Observed 2026-10-06 -- a whole session's writes discarded, with reads still working so
+// `mcpCircuitOpen`, which routes EVERY tool here until an explicit mempalace_reconnect (or a new
+// session) closes it: there is no automatic half-open retry. Observed 2026-10-06 -- a whole session's writes discarded, with reads still working so
 // nothing looked wrong.
 //
 // Plain .js and dependency-free to match the sibling policy modules (hook-settings-policy.js,
@@ -43,7 +43,7 @@ export function describeSharedServerRefusal(toolName, reason, url) {
 	const checks = [
 		health ? `check it is up (curl -s -o /dev/null -w '%{http_code}' ${health})` : undefined,
 		'restart it (launchctl kickstart -k "gui/$(id -u)/com.orenmazor.mempalace-serve")',
-		"then start a new pi session, which rebuilds the MCP connection",
+		"then call mempalace_reconnect, which retries the MCP connection in this session",
 	].filter(Boolean);
 	return (
 		`MEMPALACE_MCP_URL is set (${url}), so ${toolName} must go through the shared MemPalace ` +
